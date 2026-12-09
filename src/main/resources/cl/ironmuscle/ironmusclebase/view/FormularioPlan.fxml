@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.ironmuscle.ironmusclebase.controller.FormularioPlanController"
+      spacing="12" prefWidth="600" stylesheets="@estilos.css">
+    <padding>
+        <Insets top="18" right="20" bottom="18" left="20"/>
+    </padding>
+
+    <Label fx:id="lblTituloForm" text="Registrar Plan Contratado" styleClass="titulo-seccion"/>
+
+    <VBox spacing="8" styleClass="seccion-form">
+        <Label text="1. Datos del Socio" styleClass="titulo-seccion"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <CheckBox fx:id="chkNuevoSocio" text="Registrar socio nuevo" onAction="#toggleNuevoSocio"/>
+            <ComboBox fx:id="cmbSociosExistentes" promptText="Seleccione socio existente..." prefWidth="310"/>
+        </HBox>
+        <GridPane hgap="10" vgap="8">
+            <Label text="RUT (sin puntos):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtRutSocio" promptText="18456123-9" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Teléfono (9 dígitos):" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtTelefonoSocio" promptText="912345678" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+            <Label text="Nombre Completo:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtNombreSocio" promptText="Nombre y Apellido" GridPane.rowIndex="1" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+        </GridPane>
+    </VBox>
+
+    <VBox spacing="8" styleClass="seccion-form">
+        <Label text="2. Datos Generales del Contrato" styleClass="titulo-seccion"/>
+        <GridPane hgap="10" vgap="8">
+            <Label text="Código (GYM-0000):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtCodigo" promptText="GYM-1024" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Duración (1-12 meses):" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtDuracion" promptText="6" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+            <Label text="Tipo de Plan:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbTipoPlan" onAction="#actualizarCamposPorTipo" prefWidth="180" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Estado:" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+            <ComboBox fx:id="cmbEstado" prefWidth="150" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+        </GridPane>
+    </VBox>
+
+    <VBox spacing="8" styleClass="seccion-form">
+        <Label text="3. Atributos Específicos del Tipo de Plan" styleClass="titulo-seccion"/>
+
+        <HBox fx:id="boxSalaLibre" spacing="10" alignment="CENTER_LEFT">
+            <Label text="Horario Acceso:"/>
+            <ComboBox fx:id="cmbHorario" prefWidth="120"/>
+            <CheckBox fx:id="chkNutricional" text="Incluye evaluación nutricional"/>
+        </HBox>
+
+        <HBox fx:id="boxClasesGrupales" spacing="10" alignment="CENTER_LEFT">
+            <Label text="Disciplina:"/>
+            <ComboBox fx:id="cmbDisciplina" prefWidth="140"/>
+            <Label text="Clases/semana (2-6):"/>
+            <TextField fx:id="txtClasesSemana" prefWidth="60" promptText="3"/>
+        </HBox>
+
+        <HBox fx:id="boxPersonalizado" spacing="10" alignment="CENTER_LEFT">
+            <Label text="Sesiones/mes (4-20):"/>
+            <TextField fx:id="txtSesionesMes" prefWidth="60" promptText="8"/>
+            <Label text="Objetivo:"/>
+            <ComboBox fx:id="cmbObjetivo" prefWidth="160"/>
+        </HBox>
+    </VBox>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" onAction="#cerrarVentana" styleClass="btn-secundario"/>
+        <Button text="Guardar Plan" onAction="#guardarPlan" styleClass="btn-nuevo"/>
+    </HBox>
+</VBox>

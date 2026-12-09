@@ -1,28 +1,41 @@
-CREATE DATABASE IF NOT EXISTS iron_muscle_db;
-USE iron_muscle_db;
+DROP DATABASE IF EXISTS iron_muscle;
+CREATE DATABASE iron_muscle CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+USE iron_muscle;
+
+CREATE TABLE tipo_plan (
+                           id_tipo INT NOT NULL,
+                           descripcion VARCHAR(35) NOT NULL,
+                           CONSTRAINT pk_tipo_plan PRIMARY KEY (id_tipo),
+                           CONSTRAINT uq_tipo_plan_descripcion UNIQUE (descripcion)
+);
 
 CREATE TABLE socio (
-                       rut VARCHAR(12) PRIMARY KEY,
-                       nombre_completo VARCHAR(100) NOT NULL,
-                       telefono VARCHAR(9) NOT NULL
+                       rut VARCHAR(12) NOT NULL,
+                       nombre_completo VARCHAR(80) NOT NULL,
+                       telefono VARCHAR(9) NOT NULL,
+                       CONSTRAINT pk_socio PRIMARY KEY (rut)
 );
 
 CREATE TABLE plan_contratado (
-                                 codigo VARCHAR(10) PRIMARY KEY,
+                                 id INT NOT NULL AUTO_INCREMENT,
+                                 id_tipo INT NOT NULL,
                                  rut_socio VARCHAR(12) NOT NULL,
-                                 tipo_plan ENUM('SALA_LIBRE', 'CLASES_GRUPALES', 'PERSONALIZADO') NOT NULL,
+                                 codigo_contrato VARCHAR(8) NOT NULL,
                                  duracion_meses INT NOT NULL,
-                                 estado ENUM('Pendiente de pago', 'Activo', 'Suspendido', 'Finalizado') NOT NULL,
-    -- Atributos Sala Libre
-                                 horario_acceso VARCHAR(20) NULL,
-                                 evaluacion_nutricional BOOLEAN NULL,
-    -- Atributos Clases Grupales
-                                 disciplina VARCHAR(30) NULL,
+                                 estado VARCHAR(25) NOT NULL,
+                                 horario_acceso VARCHAR(15) NULL,
+                                 evaluacion_nutri BOOLEAN NULL,
+                                 disciplina VARCHAR(20) NULL,
                                  clases_semana INT NULL,
-    -- Atributos Entrenamiento Personalizado
                                  sesiones_mes INT NULL,
-                                 objetivo VARCHAR(30) NULL,
-    -- Valor calculado
+                                 objetivo VARCHAR(25) NULL,
                                  valor_mensual DECIMAL(10, 2) NOT NULL,
-                                 FOREIGN KEY (rut_socio) REFERENCES socio(rut)
+                                 CONSTRAINT pk_plan_contratado PRIMARY KEY (id),
+                                 CONSTRAINT uq_plan_codigo UNIQUE (codigo_contrato),
+                                 CONSTRAINT fk_plan_tipo FOREIGN KEY (id_tipo) REFERENCES tipo_plan (id_tipo),
+                                 CONSTRAINT fk_plan_socio FOREIGN KEY (rut_socio) REFERENCES socio (rut)
 );
+
+INSERT INTO tipo_plan (id_tipo, descripcion) VALUES (1, 'Sala Libre');
+INSERT INTO tipo_plan (id_tipo, descripcion) VALUES (2, 'Clases Grupales');
+INSERT INTO tipo_plan (id_tipo, descripcion) VALUES (3, 'Entrenamiento Personalizado');

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.ironmuscle.ironmusclebase.controller.PrincipalController"
+            prefWidth="1010" prefHeight="560" stylesheets="@estilos.css">
+
+    <top>
+        <VBox styleClass="header-panel" spacing="4">
+            <Label text="GIMNASIO IRON MUSCLE" styleClass="titulo-principal"/>
+            <Label text="Sistema de Gestión de Planes Contratados y Socios" styleClass="subtitulo"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="12">
+            <padding>
+                <Insets top="15" right="20" bottom="15" left="20"/>
+            </padding>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Buscar (Código, RUT o Nombre):"/>
+                <TextField fx:id="txtBuscar" promptText="Ej: GYM-1024 o 18456123-9" HBox.hgrow="ALWAYS"/>
+                <Button text="+ Nuevo Plan" onAction="#abrirFormularioNuevo" styleClass="btn-nuevo"/>
+                <Button text="Editar Seleccionado" onAction="#abrirFormularioEditar"/>
+                <Button text="Eliminar" onAction="#eliminarPlanSeleccionado" styleClass="btn-eliminar"/>
+            </HBox>
+
+            <TableView fx:id="tablaPlanes" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="100"/>
+                    <TableColumn fx:id="colTipo" text="Tipo de Plan" prefWidth="185"/>
+                    <TableColumn fx:id="colSocio" text="Socio (RUT - Nombre)" prefWidth="235"/>
+                    <TableColumn fx:id="colDuracion" text="Meses" prefWidth="65"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="130"/>
+                    <TableColumn fx:id="colValorMensual" text="Valor Mensual" prefWidth="115"/>
+                    <TableColumn fx:id="colTotalContrato" text="Total Contrato" prefWidth="120"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+</BorderPane>

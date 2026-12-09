@@ -1,0 +1,80 @@
+.root {
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+    -fx-background-color: #eef1f5;
+}
+
+.header-panel {
+    -fx-background-color: #1b365d;
+    -fx-padding: 15 20 15 20;
+}
+
+.titulo-principal {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.subtitulo {
+    -fx-text-fill: #c5d1eb;
+    -fx-font-size: 12px;
+}
+
+.button {
+    -fx-background-color: #2b547e;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-padding: 8 15 8 15;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #3a6ea5;
+}
+
+.btn-nuevo {
+    -fx-background-color: #2e7d32;
+}
+.btn-nuevo:hover {
+    -fx-background-color: #388e3c;
+}
+
+.btn-eliminar {
+    -fx-background-color: #b71c1c;
+}
+.btn-eliminar:hover {
+    -fx-background-color: #d32f2f;
+}
+
+.btn-secundario {
+    -fx-background-color: #607d8b;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #cfd8dc;
+    -fx-border-radius: 5;
+}
+
+.table-view .column-header {
+    -fx-background-color: #26466d;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.seccion-form {
+    -fx-background-color: white;
+    -fx-border-color: #cfd8dc;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 12;
+}
+
+.titulo-seccion {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b365d;
+    -fx-font-size: 13px;
+}
