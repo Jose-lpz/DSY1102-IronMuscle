@@ -1,14 +1,16 @@
 package cl.ironmuscle.ironmusclebase.dao;
 
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 import cl.ironmuscle.ironmusclebase.model.PlanContratado;
-import java.sql.SQLException;
 import java.util.List;
-import java.util.Optional;
 
 public interface PlanDAO {
-    void guardar(PlanContratado plan) throws SQLException;
-    void actualizar(PlanContratado plan) throws SQLException;
-    void eliminar(String codigo) throws SQLException;
-    Optional<PlanContratado> buscarPorCodigo(String codigo) throws SQLException;
-    List<PlanContratado> listarTodos() throws SQLException;
+
+    public List<PlanContratado> listarTodos() throws PersistenciaException;
+
+    public void insertar(PlanContratado plan) throws PersistenciaException;
+
+    public void actualizar(PlanContratado plan) throws PersistenciaException;
+
+    public void eliminar(int id) throws PersistenciaException;
 }

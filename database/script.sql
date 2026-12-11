@@ -29,7 +29,6 @@ CREATE TABLE plan_contratado (
                                  clases_semana INT NULL,
                                  sesiones_mes INT NULL,
                                  objetivo VARCHAR(25) NULL,
-                                 valor_mensual DECIMAL(10, 2) NOT NULL,
                                  CONSTRAINT pk_plan_contratado PRIMARY KEY (id),
                                  CONSTRAINT uq_plan_codigo UNIQUE (codigo_contrato),
                                  CONSTRAINT fk_plan_tipo FOREIGN KEY (id_tipo) REFERENCES tipo_plan (id_tipo),

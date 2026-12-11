@@ -1,44 +1,57 @@
 package cl.ironmuscle.ironmusclebase.model;
 
-import cl.ironmuscle.ironmusclebase.exception.ValidacionNegocioException;
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 
 public class PlanSalaLibre extends PlanContratado {
-    private String horarioAcceso; // Diurno, Full
+
+    public static final String TIPO = "Sala Libre";
+    private static final double TARIFA_BASE = 25000;
+    private static final double RECARGO_FULL = 8000;
+    private static final double RECARGO_NUTRICIONAL = 5000;
+
+    private String horarioAcceso;
     private boolean evaluacionNutricional;
 
-    public PlanSalaLibre(String codigo, int duracionMeses, String estado, Socio socio,
-                         String horarioAcceso, boolean evaluacionNutricional) throws ValidacionNegocioException {
-        super(codigo, duracionMeses, estado, socio);
+    public PlanSalaLibre(int id, String rutSocio, String codigoContrato, int duracionMeses, String estado,
+                         String horarioAcceso, boolean evaluacionNutricional) throws PersistenciaException {
+        super(id, rutSocio, codigoContrato, duracionMeses, estado);
         setHorarioAcceso(horarioAcceso);
         this.evaluacionNutricional = evaluacionNutricional;
     }
 
+    public String getHorarioAcceso() {
+        return horarioAcceso;
+    }
+
+    public void setHorarioAcceso(String horarioAcceso) throws PersistenciaException {
+        if (horarioAcceso == null || horarioAcceso.trim().isEmpty()) {
+            throw new PersistenciaException("El horario de acceso es obligatorio.");
+        }
+        this.horarioAcceso = horarioAcceso.trim();
+    }
+
+    public boolean isEvaluacionNutricional() {
+        return evaluacionNutricional;
+    }
+
+    public void setEvaluacionNutricional(boolean evaluacionNutricional) {
+        this.evaluacionNutricional = evaluacionNutricional;
+    }
+
+    @Override
+    public String getTipo() {
+        return TIPO;
+    }
+
     @Override
     public double calcularValorMensual() {
-        double monto = 25000;
-        if ("Full".equalsIgnoreCase(horarioAcceso)) {
-            monto += 8000;
+        double total = TARIFA_BASE;
+        if ("Full".equals(horarioAcceso)) {
+            total += RECARGO_FULL;
         }
         if (evaluacionNutricional) {
-            monto += 5000;
+            total += RECARGO_NUTRICIONAL;
         }
-        return monto;
+        return total;
     }
-
-    @Override
-    public String getTipoPlan() {
-        return "Sala Libre";
-    }
-
-    public String getHorarioAcceso() { return horarioAcceso; }
-
-    public void setHorarioAcceso(String horarioAcceso) throws ValidacionNegocioException {
-        if (horarioAcceso == null || (!horarioAcceso.equals("Diurno") && !horarioAcceso.equals("Full"))) {
-            throw new ValidacionNegocioException("El horario de acceso debe ser Diurno o Full.");
-        }
-        this.horarioAcceso = horarioAcceso;
-    }
-
-    public boolean isEvaluacionNutricional() { return evaluacionNutricional; }
-    public void setEvaluacionNutricional(boolean evaluacionNutricional) { this.evaluacionNutricional = evaluacionNutricional; }
 }

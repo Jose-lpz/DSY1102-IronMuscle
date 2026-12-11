@@ -1,70 +1,93 @@
 package cl.ironmuscle.ironmusclebase.model;
 
-import cl.ironmuscle.ironmusclebase.exception.ValidacionNegocioException;
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 
 public abstract class PlanContratado implements CalculableTotalContrato {
-    private String codigo;
+
+    public static final String ESTADO_PENDIENTE = "PENDIENTE";
+    public static final String ESTADO_ACTIVO = "ACTIVO";
+    public static final String ESTADO_SUSPENDIDO = "SUSPENDIDO";
+    public static final String ESTADO_FINALIZADO = "FINALIZADO";
+
+    private int id;
+    private String rutSocio;
+    private String codigoContrato;
     private int duracionMeses;
     private String estado;
-    private Socio socio;
 
-    public PlanContratado() {
-        this.estado = "Pendiente de pago";
-    }
-
-    public PlanContratado(String codigo, int duracionMeses, String estado, Socio socio) throws ValidacionNegocioException {
-        setCodigo(codigo);
+    public PlanContratado(int id, String rutSocio, String codigoContrato, int duracionMeses, String estado) throws PersistenciaException {
+        setId(id);
+        setRutSocio(rutSocio);
+        setCodigoContrato(codigoContrato);
         setDuracionMeses(duracionMeses);
         setEstado(estado);
-        setSocio(socio);
     }
 
-    public abstract double calcularValorMensual();
-    public abstract String getTipoPlan();
+    public int getId() {
+        return id;
+    }
 
-    @Override
-    public double calcularTotalContrato() {
-        double total = calcularValorMensual() * duracionMeses;
-        if (duracionMeses >= 6) {
-            total = total * 0.95; // 5% de descuento por 6 o más meses
+    public void setId(int id) throws PersistenciaException {
+        if (id < 0) {
+            throw new PersistenciaException("El ID no puede ser negativo.");
         }
-        return total;
+        this.id = id;
     }
 
-    public String getCodigo() { return codigo; }
+    public String getRutSocio() {
+        return rutSocio;
+    }
 
-    public void setCodigo(String codigo) throws ValidacionNegocioException {
-        if (codigo == null || !codigo.trim().matches("^GYM-\\d{4}$")) {
-            throw new ValidacionNegocioException("El código debe tener el formato GYM- seguido de 4 números (ej: GYM-1024).");
+    public void setRutSocio(String rutSocio) throws PersistenciaException {
+        if (rutSocio == null || rutSocio.trim().isEmpty()) {
+            throw new PersistenciaException("El RUT del socio es obligatorio.");
         }
-        this.codigo = codigo.trim().toUpperCase();
+        this.rutSocio = rutSocio.trim();
     }
 
-    public int getDuracionMeses() { return duracionMeses; }
+    public String getCodigoContrato() {
+        return codigoContrato;
+    }
 
-    public void setDuracionMeses(int duracionMeses) throws ValidacionNegocioException {
+    public void setCodigoContrato(String codigoContrato) throws PersistenciaException {
+        if (codigoContrato == null || codigoContrato.trim().length() < 8 || codigoContrato.trim().length() > 8) {
+            throw new PersistenciaException("El código debe tener formato GYM-0000.");
+        }
+        this.codigoContrato = codigoContrato.trim();
+    }
+
+    public int getDuracionMeses() {
+        return duracionMeses;
+    }
+
+    public void setDuracionMeses(int duracionMeses) throws PersistenciaException {
         if (duracionMeses < 1 || duracionMeses > 12) {
-            throw new ValidacionNegocioException("La duración del contrato debe estar entre 1 y 12 meses.");
+            throw new PersistenciaException("La duración debe estar entre 1 y 12 meses.");
         }
         this.duracionMeses = duracionMeses;
     }
 
-    public String getEstado() { return estado; }
-
-    public void setEstado(String estado) throws ValidacionNegocioException {
-        if (estado == null || (!estado.equals("Pendiente de pago") && !estado.equals("Activo")
-                && !estado.equals("Suspendido") && !estado.equals("Finalizado"))) {
-            throw new ValidacionNegocioException("Estado de plan no válido.");
-        }
-        this.estado = estado;
+    public String getEstado() {
+        return estado;
     }
 
-    public Socio getSocio() { return socio; }
-
-    public void setSocio(Socio socio) throws ValidacionNegocioException {
-        if (socio == null) {
-            throw new ValidacionNegocioException("Debe asociar un socio válido al plan.");
+    public void setEstado(String estado) throws PersistenciaException {
+        if (estado == null || estado.trim().isEmpty()) {
+            throw new PersistenciaException("El estado del plan es obligatorio.");
         }
-        this.socio = socio;
+        this.estado = estado.trim();
+    }
+
+    public abstract String getTipo();
+
+    public abstract double calcularValorMensual();
+
+    @Override
+    public double calcularTotalContrato() {
+        double total = calcularValorMensual() * duracionMeses;
+        if (duracionMeses > 5) {
+            total = total * 0.95;
+        }
+        return total;
     }
 }

@@ -1,12 +1,16 @@
 package cl.ironmuscle.ironmusclebase.dao;
 
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 import cl.ironmuscle.ironmusclebase.model.Socio;
-import java.sql.SQLException;
 import java.util.List;
-import java.util.Optional;
 
 public interface SocioDAO {
-    void guardar(Socio socio) throws SQLException;
-    Optional<Socio> buscarPorRut(String rut) throws SQLException;
-    List<Socio> listarTodos() throws SQLException;
+
+    public List<Socio> listarTodos() throws PersistenciaException;
+
+    public void insertar(Socio socio) throws PersistenciaException;
+
+    public void actualizar(Socio socio) throws PersistenciaException;
+
+    public void eliminar(String rut) throws PersistenciaException;
 }

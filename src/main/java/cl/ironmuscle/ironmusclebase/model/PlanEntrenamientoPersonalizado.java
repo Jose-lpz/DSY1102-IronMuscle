@@ -1,49 +1,57 @@
 package cl.ironmuscle.ironmusclebase.model;
 
-import cl.ironmuscle.ironmusclebase.exception.ValidacionNegocioException;
-import java.util.List;
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 
 public class PlanEntrenamientoPersonalizado extends PlanContratado {
-    private int sesionesMes; // 4 a 20
-    private String objetivo; // Hipertrofia, Pérdida de peso, Rehabilitación
 
-    public PlanEntrenamientoPersonalizado(String codigo, int duracionMeses, String estado, Socio socio,
-                                          int sesionesMes, String objetivo) throws ValidacionNegocioException {
-        super(codigo, duracionMeses, estado, socio);
+    public static final String TIPO = "Entrenamiento Personalizado";
+    private static final double TARIFA_BASE = 40000;
+    private static final double VALOR_SESION = 9000;
+    private static final double RECARGO_REHABILITACION = 10000;
+
+    private int sesionesMes;
+    private String objetivo;
+
+    public PlanEntrenamientoPersonalizado(int id, String rutSocio, String codigoContrato, int duracionMeses, String estado,
+                                          int sesionesMes, String objetivo) throws PersistenciaException {
+        super(id, rutSocio, codigoContrato, duracionMeses, estado);
         setSesionesMes(sesionesMes);
         setObjetivo(objetivo);
     }
 
-    @Override
-    public double calcularValorMensual() {
-        double monto = 40000 + (9000 * sesionesMes);
-        if ("Rehabilitación".equalsIgnoreCase(objetivo)) {
-            monto += 10000;
-        }
-        return monto;
+    public int getSesionesMes() {
+        return sesionesMes;
     }
 
-    @Override
-    public String getTipoPlan() {
-        return "Entrenamiento Personalizado";
-    }
-
-    public int getSesionesMes() { return sesionesMes; }
-
-    public void setSesionesMes(int sesionesMes) throws ValidacionNegocioException {
+    public void setSesionesMes(int sesionesMes) throws PersistenciaException {
         if (sesionesMes < 4 || sesionesMes > 20) {
-            throw new ValidacionNegocioException("Las sesiones mensuales deben estar entre 4 y 20.");
+            throw new PersistenciaException("Las sesiones al mes deben estar entre 4 y 20.");
         }
         this.sesionesMes = sesionesMes;
     }
 
-    public String getObjetivo() { return objetivo; }
+    public String getObjetivo() {
+        return objetivo;
+    }
 
-    public void setObjetivo(String objetivo) throws ValidacionNegocioException {
-        List<String> validos = List.of("Hipertrofia", "Pérdida de peso", "Rehabilitación");
-        if (objetivo == null || !validos.contains(objetivo)) {
-            throw new ValidacionNegocioException("Objetivo no válido. Seleccione Hipertrofia, Pérdida de peso o Rehabilitación.");
+    public void setObjetivo(String objetivo) throws PersistenciaException {
+        if (objetivo == null || objetivo.trim().isEmpty()) {
+            throw new PersistenciaException("El objetivo es obligatorio.");
         }
-        this.objetivo = objetivo;
+        this.objetivo = objetivo.trim();
+    }
+
+    @Override
+    public String getTipo() {
+        return TIPO;
+    }
+
+    @Override
+    public double calcularValorMensual() {
+        double total = TARIFA_BASE + (sesionesMes * VALOR_SESION);
+        if ("Rehabilitación".equals(objetivo)) {
+            total += RECARGO_REHABILITACION;
+        }
+        return total;
     }
 }

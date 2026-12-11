@@ -1,50 +1,53 @@
 package cl.ironmuscle.ironmusclebase.model;
 
-import cl.ironmuscle.ironmusclebase.exception.ValidacionNegocioException;
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 
 public class Socio {
+
     private String rut;
     private String nombreCompleto;
     private String telefono;
 
-    public Socio() {
-    }
-
-    public Socio(String rut, String nombreCompleto, String telefono) throws ValidacionNegocioException {
+    public Socio(String rut, String nombreCompleto, String telefono) throws PersistenciaException {
         setRut(rut);
         setNombreCompleto(nombreCompleto);
         setTelefono(telefono);
     }
 
-    public String getRut() { return rut; }
-
-    public void setRut(String rut) throws ValidacionNegocioException {
-        if (rut == null || !rut.trim().matches("^\\d{7,8}-[0-9kK]$")) {
-            throw new ValidacionNegocioException("El RUT debe ingresarse sin puntos y con guion (ej: 18456123-9).");
-        }
-        this.rut = rut.trim().toUpperCase();
+    public String getRut() {
+        return rut;
     }
 
-    public String getNombreCompleto() { return nombreCompleto; }
+    public void setRut(String rut) throws PersistenciaException {
+        if (rut == null || rut.trim().isEmpty()) {
+            throw new PersistenciaException("El RUT del socio es obligatorio.");
+        }
+        String limpio = rut.trim();
+        if (limpio.length() < 9 || limpio.length() > 10) {
+            throw new PersistenciaException("El RUT debe tener formato sin puntos con guion (ej: 12345678-9).");
+        }
+        this.rut = limpio;
+    }
 
-    public void setNombreCompleto(String nombreCompleto) throws ValidacionNegocioException {
-        if (nombreCompleto == null || nombreCompleto.trim().length() < 3) {
-            throw new ValidacionNegocioException("El nombre completo es obligatorio y debe tener al menos 3 caracteres.");
+    public String getNombreCompleto() {
+        return nombreCompleto;
+    }
+
+    public void setNombreCompleto(String nombreCompleto) throws PersistenciaException {
+        if (nombreCompleto == null || nombreCompleto.trim().isEmpty()) {
+            throw new PersistenciaException("El nombre completo del socio es obligatorio.");
         }
         this.nombreCompleto = nombreCompleto.trim();
     }
 
-    public String getTelefono() { return telefono; }
-
-    public void setTelefono(String telefono) throws ValidacionNegocioException {
-        if (telefono == null || !telefono.trim().matches("^\\d{9}$")) {
-            throw new ValidacionNegocioException("El teléfono debe tener exactamente 9 dígitos numéricos.");
-        }
-        this.telefono = telefono.trim();
+    public String getTelefono() {
+        return telefono;
     }
 
-    @Override
-    public String toString() {
-        return rut + " - " + nombreCompleto;
+    public void setTelefono(String telefono) throws PersistenciaException {
+        if (telefono == null || telefono.trim().length() != 9) {
+            throw new PersistenciaException("El teléfono debe tener exactamente 9 dígitos.");
+        }
+        this.telefono = telefono.trim();
     }
 }

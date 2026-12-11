@@ -1,65 +1,95 @@
 package cl.ironmuscle.ironmusclebase.dao;
 
 import cl.ironmuscle.ironmusclebase.conexion.ConexionBD;
-import cl.ironmuscle.ironmusclebase.exception.ValidacionNegocioException;
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 import cl.ironmuscle.ironmusclebase.model.Socio;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class SocioDAOImpl implements SocioDAO {
 
     @Override
-    public void guardar(Socio socio) throws SQLException {
-        String sql = "INSERT INTO socio (rut, nombre_completo, telefono) VALUES (?, ?, ?)";
-        try (Connection conn = ConexionBD.obtenerConexion();
+    public List<Socio> listarTodos() throws PersistenciaException {
+        String sql = """
+                SELECT rut, nombre_completo, telefono
+                FROM socio
+                ORDER BY nombre_completo
+                """;
+
+        List<Socio> lista = new ArrayList<>();
+
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                String rut = rs.getString("rut");
+                String nombre = rs.getString("nombre_completo");
+                String telefono = rs.getString("telefono");
+                Socio socio = new Socio(rut, nombre, telefono);
+                lista.add(socio);
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al listar socios");
+        }
+
+        return lista;
+    }
+
+    @Override
+    public void insertar(Socio socio) throws PersistenciaException {
+        String sql = """
+                INSERT INTO socio (rut, nombre_completo, telefono)
+                VALUES (?, ?, ?)
+                """;
+
+        try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, socio.getRut());
             ps.setString(2, socio.getNombreCompleto());
             ps.setString(3, socio.getTelefono());
             ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al insertar socio");
         }
     }
 
     @Override
-    public Optional<Socio> buscarPorRut(String rut) throws SQLException {
-        String sql = "SELECT rut, nombre_completo, telefono FROM socio WHERE rut = ?";
-        try (Connection conn = ConexionBD.obtenerConexion();
+    public void actualizar(Socio socio) throws PersistenciaException {
+        String sql = """
+                UPDATE socio
+                SET nombre_completo = ?, telefono = ?
+                WHERE rut = ?
+                """;
+
+        try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, rut.trim().toUpperCase());
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapearSocio(rs));
-                }
-            }
-        } catch (ValidacionNegocioException e) {
-            throw new SQLException("Error de integridad en socio: " + e.getMessage(), e);
+
+            ps.setString(1, socio.getNombreCompleto());
+            ps.setString(2, socio.getTelefono());
+            ps.setString(3, socio.getRut());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al actualizar socio");
         }
-        return Optional.empty();
     }
 
     @Override
-    public List<Socio> listarTodos() throws SQLException {
-        List<Socio> lista = new ArrayList<>();
-        String sql = "SELECT rut, nombre_completo, telefono FROM socio ORDER BY nombre_completo";
-        try (Connection conn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                lista.add(mapearSocio(rs));
-            }
-        } catch (ValidacionNegocioException e) {
-            throw new SQLException("Error al listar socios: " + e.getMessage(), e);
-        }
-        return lista;
-    }
+    public void eliminar(String rut) throws PersistenciaException {
+        String sql = "DELETE FROM socio WHERE rut = ?";
 
-    private Socio mapearSocio(ResultSet rs) throws SQLException, ValidacionNegocioException {
-        return new Socio(
-                rs.getString("rut"),
-                rs.getString("nombre_completo"),
-                rs.getString("telefono")
-        );
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, rut);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al eliminar socio");
+        }
     }
 }

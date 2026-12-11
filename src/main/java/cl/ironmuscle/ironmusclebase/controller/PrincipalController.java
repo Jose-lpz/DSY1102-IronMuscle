@@ -1,27 +1,28 @@
 package cl.ironmuscle.ironmusclebase.controller;
 
+import cl.ironmuscle.ironmusclebase.dao.PlanDAO;
+import cl.ironmuscle.ironmusclebase.dao.PlanDAOImpl;
+import cl.ironmuscle.ironmusclebase.dao.SocioDAO;
+import cl.ironmuscle.ironmusclebase.dao.SocioDAOImpl;
+import cl.ironmuscle.ironmusclebase.exception.PersistenciaException;
 import cl.ironmuscle.ironmusclebase.model.PlanContratado;
-import cl.ironmuscle.ironmusclebase.repository.GimnasioRepository;
+import cl.ironmuscle.ironmusclebase.model.Socio;
+import java.io.IOException;
+import java.util.List;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.stage.Modality;
+import javafx.scene.control.Alert;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.sql.SQLException;
-import java.text.NumberFormat;
-import java.util.Locale;
-import java.util.Optional;
 
 public class PrincipalController {
 
     @FXML private TextField txtBuscar;
+
     @FXML private TableView<PlanContratado> tablaPlanes;
     @FXML private TableColumn<PlanContratado, String> colCodigo;
     @FXML private TableColumn<PlanContratado, String> colTipo;
@@ -31,100 +32,133 @@ public class PrincipalController {
     @FXML private TableColumn<PlanContratado, String> colValorMensual;
     @FXML private TableColumn<PlanContratado, String> colTotalContrato;
 
-    private final GimnasioRepository repository = new GimnasioRepository();
-    private final ObservableList<PlanContratado> listaPlanes = FXCollections.observableArrayList();
-    private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(new Locale("es", "CL"));
+    private PlanDAO planDAO = new PlanDAOImpl();
+    private SocioDAO socioDAO = new SocioDAOImpl();
 
     @FXML
     public void initialize() {
-        configurarColumnas();
-        tablaPlanes.setItems(listaPlanes);
-        cargarDatos("");
+        colCodigo.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getCodigoContrato()));
+        colTipo.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTipo()));
+        colSocio.setCellValueFactory(cell -> new SimpleStringProperty(obtenerTextoSocio(cell.getValue().getRutSocio())));
+        colDuracion.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getDuracionMeses() + " meses"));
+        colEstado.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getEstado()));
+        colValorMensual.setCellValueFactory(cell -> new SimpleStringProperty("$" + (int) cell.getValue().calcularValorMensual()));
+        colTotalContrato.setCellValueFactory(cell -> new SimpleStringProperty("$" + (int) cell.getValue().calcularTotalContrato()));
 
-        txtBuscar.textProperty().addListener((obs, antiguo, nuevo) -> cargarDatos(nuevo));
+        txtBuscar.textProperty().addListener((obs, anterior, nuevo) -> cargarTabla());
+
+        cargarTabla();
     }
 
-    private void configurarColumnas() {
-        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
-        colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipoPlan()));
-        colSocio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSocio().toString()));
-        colDuracion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDuracionMeses() + " m"));
-        colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
-        colValorMensual.setCellValueFactory(c -> new SimpleStringProperty(formatoMoneda.format(c.getValue().calcularValorMensual())));
-        colTotalContrato.setCellValueFactory(c -> new SimpleStringProperty(formatoMoneda.format(c.getValue().calcularTotalContrato())));
-    }
-
-    private void cargarDatos(String filtro) {
+    @FXML
+    public void cargarTabla() {
         try {
-            listaPlanes.setAll(repository.buscarPlanes(filtro));
-        } catch (SQLException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", "No se pudieron cargar los planes:\n" + e.getMessage());
+            List<PlanContratado> todos = planDAO.listarTodos();
+            tablaPlanes.getItems().clear();
+
+            String textoBusqueda = "";
+            if (txtBuscar.getText() != null) {
+                textoBusqueda = txtBuscar.getText().trim().toLowerCase();
+            }
+
+            int i = 0;
+            while (i < todos.size()) {
+                PlanContratado p = todos.get(i);
+                String textoSocio = obtenerTextoSocio(p.getRutSocio()).toLowerCase();
+
+                boolean coincide = textoBusqueda.isEmpty()
+                        || p.getCodigoContrato().toLowerCase().contains(textoBusqueda)
+                        || textoSocio.contains(textoBusqueda);
+
+                if (coincide) {
+                    tablaPlanes.getItems().add(p);
+                }
+                i += 1;
+            }
+        } catch (PersistenciaException e) {
+            mostrarAlerta("Error", e.getMessage());
         }
     }
 
     @FXML
-    private void abrirFormularioNuevo() {
-        abrirModalFormulario(null);
+    public void abrirFormularioNuevo() {
+        abrirFormulario(null);
     }
 
     @FXML
-    private void abrirFormularioEditar() {
+    public void abrirFormularioEditar() {
         PlanContratado seleccionado = tablaPlanes.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Seleccione un plan de la tabla para editar.");
+            mostrarAlerta("Atención", "Seleccione un plan de la tabla para editar.");
             return;
         }
-        abrirModalFormulario(seleccionado);
+        abrirFormulario(seleccionado);
     }
 
-    private void abrirModalFormulario(PlanContratado planAEditar) {
+    @FXML
+    public void eliminarPlanSeleccionado() {
+        PlanContratado seleccionado = tablaPlanes.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarAlerta("Atención", "Seleccione un plan de la tabla para eliminar.");
+            return;
+        }
+
+        try {
+            planDAO.eliminar(seleccionado.getId());
+            cargarTabla();
+        } catch (PersistenciaException e) {
+            mostrarAlerta("Error", e.getMessage());
+        }
+    }
+
+    private void abrirFormulario(PlanContratado plan) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/ironmuscle/ironmusclebase/view/FormularioPlan.fxml"));
-            Parent root = loader.load();
+            Scene scene = new Scene(loader.load());
 
             FormularioPlanController controller = loader.getController();
-            controller.inicializarDatos(repository, planAEditar);
+            if (plan != null) {
+                Socio socio = buscarSocioPorRut(plan.getRutSocio());
+                controller.cargarPlanParaEditar(plan, socio);
+            }
 
             Stage stage = new Stage();
-            stage.setTitle(planAEditar == null ? "Nuevo Plan - Iron Muscle" : "Editar Plan - " + planAEditar.getCodigo());
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setScene(new Scene(root));
-            stage.setResizable(false);
+            stage.setTitle("Gestión de Plan - Iron Muscle");
+            stage.setScene(scene);
             stage.showAndWait();
 
-            cargarDatos(txtBuscar.getText());
-        } catch (IOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Vista", "No se pudo abrir el formulario:\n" + e.getMessage());
+            cargarTabla();
+        } catch (IOException | PersistenciaException e) {
+            mostrarAlerta("Error", "No se pudo abrir el formulario: " + e.getMessage());
         }
     }
 
-    @FXML
-    private void eliminarPlanSeleccionado() {
-        PlanContratado seleccionado = tablaPlanes.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Seleccione un plan de la tabla para eliminar.");
-            return;
-        }
-
-        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmacion.setTitle("Confirmar Eliminación");
-        confirmacion.setHeaderText("¿Eliminar el plan " + seleccionado.getCodigo() + "?");
-        confirmacion.setContentText("Socio: " + seleccionado.getSocio().getNombreCompleto() + "\nEsta acción no se puede deshacer.");
-
-        Optional<ButtonType> resultado = confirmacion.showAndWait();
-        if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
-            try {
-                repository.eliminarPlan(seleccionado.getCodigo());
-                cargarDatos(txtBuscar.getText());
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Eliminado", "El plan fue eliminado correctamente.");
-            } catch (SQLException e) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Error al eliminar", e.getMessage());
+    private String obtenerTextoSocio(String rut) {
+        try {
+            Socio s = buscarSocioPorRut(rut);
+            if (s != null) {
+                return s.getRut() + " - " + s.getNombreCompleto();
             }
+        } catch (PersistenciaException e) {
+            return rut;
         }
+        return rut;
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
-        Alert alert = new Alert(tipo);
+    private Socio buscarSocioPorRut(String rut) throws PersistenciaException {
+        List<Socio> socios = socioDAO.listarTodos();
+        int i = 0;
+        while (i < socios.size()) {
+            if (socios.get(i).getRut().equals(rut)) {
+                return socios.get(i);
+            }
+            i += 1;
+        }
+        return null;
+    }
+
+    private void mostrarAlerta(String titulo, String mensaje) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
